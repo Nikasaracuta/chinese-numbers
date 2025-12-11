@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Train Gesture Model</title>
+    <script src="https://cdn.jsdelivr.net/npm/ml5@0.12.2/dist/ml5.min.js"></script>
+    <style>
+        body {
+            background: #111;
+            color: #fff;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.6rem 1.2rem;
+            background: #222;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        pre {
+            margin-top: 1rem;
+            width: 90%;
+            max-width: 600px;
+            background: #222;
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Train Gesture Model</h2>
+    <input type="file" id="fileInput">
+    <button id="trainBtn">Train</button>
+    <button id="saveBtn">Save Model</button>
+    <pre id="output"></pre>
+
+    <script>
+        let nn;
+        let trainingData = [];
+
+        const outputEl = document.getElementById('output');
+
+        document.getElementById('fileInput').addEventListener('change', handleFile);
+        document.getElementById('trainBtn').addEventListener('click', trainModel);
+        document.getElementById('saveBtn').addEventListener('click', saveModel);
+
+        function handleFile(e) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = event => {
+                trainingData = JSON.parse(event.target.result);
+                outputEl.textContent = `✅ Loaded ${trainingData.length} samples.`;
+            };
+            reader.readAsText(file);
+        }
+
+        async function trainModel() {
+            if (!trainingData.length) return alert("Load dataset.json first!");
+
+            // Neural network with 
+            const options = {
+                task: 'classification',
+                debug: true,
+                layers: [
+                    { type: 'dense', units: 64, activation: 'relu', inputShape: [42] }, // 21 landmarks × (x,y)
+                    { type: 'dense', units: 32, activation: 'relu' },
+                    { type: 'dense', units: 16, activation: 'relu' },
+                    { type: 'dense', units: 10, activation: 'softmax' } // 10 gestures
+                ]
+            };
+
+            nn = ml5.neuralNetwork(options);
+
+            for (let item of trainingData) {
+                nn.addData(item.inputs, { label: item.label });
+            }
+
+            nn.normalizeData();
+            outputEl.textContent += '\n Training started...';
+
+            await nn.train({ epochs: 50 }, whileTraining, finishedTraining);
+        }
+
+        function whileTraining(epoch, loss) {
+            outputEl.textContent = `Epoch: ${epoch} | Loss: ${loss.loss.toFixed(6)}`;
+        }
+
+        function finishedTraining() {
+            outputEl.textContent += '\n Training complete!';
+        }
+
+        function saveModel() {
+            if (!nn) return alert("Train a model first!");
+            nn.save();
+        }
+    </script>
+</body>
+
+</html>

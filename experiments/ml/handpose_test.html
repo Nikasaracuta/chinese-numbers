@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Handpose Data Capture</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.6.0/lib/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ml5@0.12.2/dist/ml5.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: sans-serif;
+            background: #111;
+            color: white;
+        }
+
+        canvas {
+            margin-top: 1rem;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            padding: .5rem 1rem;
+            background: #222;
+            color: white;
+            border: 1px solid #555;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>✋ Handpose Data Capture (Chinese Hand Counting)</h2>
+    <p>Show a hand gesture, then click the number you want to record.</p>
+
+    <div class="buttons" id="buttons"></div>
+    <button id="download">💾 Download Dataset</button>
+
+    <script>
+        let video;
+        let handpose;
+        let predictions = [];
+        let dataset = [];
+
+        function setup() {
+            createCanvas(640, 480);
+            video = createCapture(VIDEO);
+            video.size(width, height);
+            video.hide();
+
+            handpose = ml5.handpose(video, () => console.log("Handpose model loaded"));
+            handpose.on("predict", results => predictions = results);
+
+            const btnContainer = document.getElementById('buttons');
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.textContent = i;
+                btn.onclick = () => recordSample(i);
+                btnContainer.appendChild(btn);
+            }
+
+            document.getElementById('download').onclick = downloadJSON;
+        }
+
+        function draw() {
+            image(video, 0, 0, width, height);
+
+            if (predictions.length > 0) {
+                const landmarks = predictions[0].landmarks;
+                for (let i = 0; i < landmarks.length; i++) {
+                    const [x, y, z] = landmarks[i];
+                    fill(0, 255, 0);
+                    noStroke();
+                    ellipse(x, y, 8, 8);
+                }
+            }
+        }
+
+        function normalizeLandmarks(landmarks) {
+            const wrist = landmarks[0];
+            const midKnuckle = landmarks[9]; 
+            const scale = dist(wrist[0], wrist[1], midKnuckle[0], midKnuckle[1]) || 1;
+
+            const inputs = [];
+            for (let i = 0; i < landmarks.length; i++) {
+                const [x, y] = landmarks[i];
+                inputs.push((x - wrist[0]) / scale);
+                inputs.push((y - wrist[1]) / scale);
+            }
+            return inputs;
+        }
+
+        function recordSample(label) {
+            if (predictions.length === 0) {
+                alert("No hand detected!");
+                return;
+            }
+            const landmarks = predictions[0].landmarks;
+            const inputs = normalizeLandmarks(landmarks);
+            dataset.push({ inputs, label: String(label) });
+            console.log(`Recorded sample for ${label}. Total: ${dataset.length}`);
+        }
+
+        function downloadJSON() {
+            const blob = new Blob([JSON.stringify(dataset, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "dataset.json";
+            a.click();
+        }
+    </script>
+</body>
+
+</html>

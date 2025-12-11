@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Chinese Hand Counting App</title>
+    <!-- p5.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <!-- ml5.js-->
+    <script src="https://unpkg.com/ml5@0.6.0/dist/ml5.min.js"></script>
+    <link rel="stylesheet" href="styletest.css" />
+</head>
+
+<body>
+
+<header class="main-header">
+    <h1>Interactive Tutorial</h1>
+    <p id="status">Loading models…</p>
+</header>
+
+<section class="app-section">
+    <div class="app-wrapper hand-app">
+
+        <div id="camera-stage">
+            <!-- p5 canvas attaches here -->
+            <div id="canvasContainer"></div>
+
+            <!-- Overlay elements -->
+            <div id="overlay-elements">
+
+                <!-- LEFT: CHARACTER + PINYIN + INSTRUCTION -->
+                <div id="overlay-text" class="overlay-block">
+                    <div id="tutorial-char">一</div>
+                    <div id="tutorial-pinyin">yī</div>
+                    <p id="lessonTitle">Show the gesture for number <span id="currentNumber">1</span></p>
+                </div>
+
+                <!-- CENTER: TARGET IMAGE -->
+                <div class="overlay-block" id="center-gesture">
+                    <p><strong>Target gesture:</strong></p>
+                    <img id="gestureImage" src="assets/images/1.png" alt="gesture" />
+                    <p id="feedback"></p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- HIDDEN BUTTONS (only appear when needed) -->
+        <button id="startPractice" class="button" onclick="startPractice()">Start Practice Test</button>
+        <button id="restartTutorial" class="button" onclick="restartTutorial()">Restart Tutorial</button>
+
+        <!-- Optional tutorial track container (hidden by CSS) -->
+        <div id="tutorialTrack" class="tutorial-track" aria-label="Tutorial order"></div>
+    </div>
+</section>
+
+<!-- Script -->
+<script src="apptest.js"></script>
+
+</body>
+
+</html>

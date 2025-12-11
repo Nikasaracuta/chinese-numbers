@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Observer Carousel with Meanings</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Observer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/TextPlugin.min.js"></script>
+
+  <style>
+    
+    body {
+      font-family: Roboto, sans-serif;
+      background: #ffffff;
+      color: #fff;
+      overflow: hidden;
+      cursor: none; 
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 2rem;
+      color: #2d2d2d;
+    }
+
+    .carousel {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 80vh;
+      transform: rotateX(-20deg) translateY(-70px);
+      transform-style: preserve-3d;
+      perspective: 800px;
+      user-select: none;
+      position: relative;
+    }
+
+    .carousel-image {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin: -100px 0 0 -100px;
+      width: 130px;
+      height: 200px;
+      transform: translate3d(0, 0, -10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 4rem;
+      color: #fff;
+      border-radius: 0.7rem;
+      transform-origin: 50% 50%;
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .char {
+      font-size: 4rem;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .meaning {
+      margin-top: 10px;
+      font-size: 1.1rem;
+      opacity: 0;
+      color: #ffffff;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    footer {
+      position: absolute;
+      bottom: 2rem;
+      width: 100%;
+      text-align: center;
+      font-size: 1rem;
+      color: #242323;
+    }
+
+    .cursor {
+      width: 35px;
+      height: 35px;
+      border: 2px solid #f5c542;
+      border-radius: 50%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      z-index: 9999;
+    }
+
+    .cursor::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid #f5c542;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0.5;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <h1>Explore Chinese Numbers</h1>
+
+  <div class="carousel">
+    <div class="carousel-image"><span class="char">一</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">二</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">三</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">四</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">五</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">六</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">七</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">八</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">九</span><span class="meaning"></span></div>
+    <div class="carousel-image"><span class="char">十</span><span class="meaning"></span></div>
+  </div>
+
+  <div class="cursor"></div>
+  <footer>Drag to explore • Click a number to reveal its meaning</footer>
+
+  <script>
+    gsap.registerPlugin(Observer, TextPlugin);
+
+    const images = document.querySelectorAll('.carousel-image');
+    const radius = 242;
+    const progress = { value: 0 };
+    const carousel = document.querySelector('.carousel');
+
+    //3D rotation
+    Observer.create({
+      target: carousel,
+      type: "wheel,pointer",
+      onPress: () => carousel.style.cursor = 'grabbing',
+      onRelease: () => carousel.style.cursor = 'grab',
+      onChange: (self) => {
+        gsap.killTweensOf(progress);
+        const p = self.event.type === 'wheel' ? self.deltaY * -.0005 : self.deltaX * .05;
+        gsap.to(progress, { duration: 2, ease: 'power4.out', value: `+=${p}` });
+      }
+    });
+
+    const animate = () => {
+      images.forEach((image, index) => {
+        const theta = index / images.length - progress.value;
+        const x = -Math.sin(theta * Math.PI * 2) * radius;
+        const y = Math.cos(theta * Math.PI * 2) * radius;
+        image.style.transform = `translate3d(${x}px, 0px, ${y}px) rotateY(${360 * -theta}deg)`;
+        const c = Math.floor(index / images.length * 360);
+        image.style.background = `hsla(${c}, 90%, 50%, .35)`;
+      });
+    };
+    gsap.ticker.add(animate);
+
+    const meanings = [
+      "Unity and beginnings",
+      "Balance and harmony",
+      "Growth and creativity",
+      "Death or misfortune",
+      "Balance and adaptability",
+      "Smoothness and success",
+      "Togetherness and feelings",
+      "Prosperity and wealth",
+      "Longevity and eternity",
+      "Perfection and completeness"
+    ];
+
+    //meaning 
+    images.forEach((image, i) => {
+      const meaningEl = image.querySelector(".meaning");
+      image.addEventListener("click", () => {
+        images.forEach(img => {
+          const m = img.querySelector(".meaning");
+          gsap.to(m, { opacity: 0, duration: 0.3 });
+        });
+        gsap.to(meaningEl, {
+          text: meanings[i],
+          opacity: 1,
+          duration: 1,
+          ease: "power2.inOut"
+        });
+        gsap.fromTo(meaningEl, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" });
+      });
+    });
+
+    const cursor = document.querySelector(".cursor");
+    document.addEventListener("mousemove", (e) => {
+      gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.15 });
+    });
+
+    //Ripple effect on hover
+    images.forEach(image => {
+      image.addEventListener("mouseenter", () => {
+        gsap.to(cursor, { scale: 1.5, duration: 0.3, ease: "power2.out" });
+        gsap.fromTo(cursor, { opacity: 1 }, {
+          opacity: 0,
+          scale: 2.5,
+          duration: 0.6,
+          ease: "power1.out",
+          onComplete: () => gsap.to(cursor, { scale: 1, opacity: 1, duration: 0.3 })
+        });
+      });
+
+      image.addEventListener("mouseleave", () => {
+        gsap.to(cursor, { scale: 1, duration: 0.3 });
+      });
+    });
+  </script>
+
+</body>
+</html>

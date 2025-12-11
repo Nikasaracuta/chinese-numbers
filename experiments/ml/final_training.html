@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>ml5 Handpose + Neural Network</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+  <script src="https://unpkg.com/ml5@0.6.0/dist/ml5.min.js"></script>
+
+  <style>
+    canvas {
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 8px 16px;
+      margin: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>Chinese Hand Gestures – ML5 Neural Network</h2>
+
+  <div id="canvasContainer"></div>
+  <p id="status">Loading handpose…</p>
+
+  <h3>Prediction</h3>
+  <p>Gesture: <span id="result">---</span></p>
+
+  <h3>Add Samples</h3>
+  <div id="buttons"></div>
+
+  <button onclick="train()">Train Model</button>
+  <button onclick="startPredicting()">Start Predicting</button>
+  <button id="saveBtn">Save Model</button>
+
+  <script src="sketch.js"></script>
+</body>
+
+</html>
